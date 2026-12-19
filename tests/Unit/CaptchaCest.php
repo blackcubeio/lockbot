@@ -17,7 +17,7 @@ use Blackcube\Lockbot\Tests\Support\UnitTester;
 use InvalidArgumentException;
 
 /**
- * Tests for Captcha against the challenges of blackcube/lockbot 1.1.0
+ * Tests for Captcha against the reference challenges
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
