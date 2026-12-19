@@ -1,6 +1,6 @@
 {
     "name": "blackcube/lockbot",
-    "description": "Proof of work captcha for Yii: challenge generation, solution verification and the two PSR-15 actions that serve them",
+    "description": "Proof of work captcha for Yii3: challenge generation, solution verification and the two PSR-15 handlers the application routes",
     "keywords": [
         "yii",
         "lockbot",
@@ -48,7 +48,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-devel": "2.x-dev"
+            "dev-devel": "1.x-dev"
         },
         "config-plugin-file": "config/configuration.php"
     },

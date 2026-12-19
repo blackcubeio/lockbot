@@ -1,10 +1,11 @@
 # blackcube/lockbot
 
-Proof of work captcha for Yii: the server issues a challenge, the browser has to compute its way to the answer,
-the server verifies it. No image, no third party.
+Proof of work captcha for Yii3: the application issues a challenge, the browser computes its way to the number behind
+it, the application verifies it. No image, no third party. The package gives the `Captcha` and the two handlers the
+application routes.
 
-Its client side is **`@blackcube/lockbot`** (a service, no markup) or **`@blackcube/aurelia-lockbot`** (the
-Aurelia component built on it).
+Documentation: [docs/](docs/index.md) for developers, [llm-doc/](llm-doc/index.md) for LLMs — both shipped in the
+package.
 
 ## Installation
 
@@ -12,60 +13,10 @@ Aurelia component built on it).
 composer require blackcube/lockbot
 ```
 
-The configuration plugin registers `Captcha` in the container.
+The configuration plugin registers `Captcha` in the container, with the `blackcube/lockbot` params of the
+application.
 
-## Configuration
-
-`config/params.php` of the application:
-
-```php
-'blackcube/lockbot' => [
-    'minSecretNumber' => 0,
-    'maxSecretNumber' => 1000000,   // the work asked to the browser: it tries the numbers up to this one
-    'algorithm' => 'sha256',        // sha1, sha256, sha384 or sha512
-],
-```
-
-## The challenge
-
-```php
-use Blackcube\Lockbot\Captcha;
-
-$captcha = new Captcha();
-$challenge = $captcha->generateChallenge();
-// ['algorithm' => 'sha256', 'salt' => '<64 hexadecimal characters>', 'hash' => '<hexadecimal hmac>']
-```
-
-`hash` is `hash_hmac(algorithm, <secret number>, salt)`: the salt is the key, the number written in decimal is
-the message. The client tries every number from `0` until its own HMAC equals `hash`; the number it stops on is
-the solution.
-
-```php
-$isVerified = $captcha->verifySolution($salt, $hash, $solution);
-```
-
-## The solution posted with a form
-
-The client writes its solution on one line in a field of the form (`stringifySolution()` of `@blackcube/lockbot`,
-the `lockbot-security` attribute of `@blackcube/aurelia-lockbot`): `<salt>:<hash>:<solution>:<algorithm>`.
-`unserializeSolution()` reads it back:
-
-```php
-$isVerified = false;
-$solution = $captcha->unserializeSolution($form->getCaptcha());
-if ($solution !== null) {
-    $captcha->setAlgorithm($solution['algorithm']);
-    $isVerified = $captcha->verifySolution($solution['salt'], $solution['hash'], $solution['solution']);
-}
-```
-
-It answers `['salt' => string, 'hash' => string, 'solution' => int, 'algorithm' => string]`, or `null` when the
-line is not a solution: not four parts, empty salt or hash, number that is not a positive integer, unknown
-algorithm. The algorithm it gives is always one `setAlgorithm()` accepts.
-
-## Routes
-
-The application routes the two actions (one route each, any path):
+## Usage
 
 ```php
 use Blackcube\Lockbot\Handlers\LockbotChallengeHandler;
@@ -76,32 +27,29 @@ Route::get('/lockbot/challenge')->action(LockbotChallengeHandler::class)->name('
 Route::post('/lockbot/solution')->action(LockbotSolutionHandler::class)->name('lockbot.solution'),
 ```
 
-## Actions
+A form that carries the solution in a field reads it back in its own handler:
 
-| Action | Request | Answer |
+```php
+$isVerified = false;
+$solution = $captcha->unserializeSolution($form->getCaptcha());   // <salt>:<hash>:<solution>:<algorithm>
+if ($solution !== null) {
+    $captcha->setAlgorithm($solution['algorithm']);
+    $isVerified = $captcha->verifySolution($solution['salt'], $solution['hash'], $solution['solution']);
+}
+```
+
+| Topic | | |
 |---|---|---|
-| `LockbotChallengeHandler` | `GET` | JSON `{"algorithm": string, "salt": string, "hash": string}` |
-| `LockbotSolutionHandler` | `POST` with `salt`, `hash`, `solution` and `algorithm` in the parsed body | JSON `{"captcha": bool}` |
+| Captcha | `generateChallenge`, `verifySolution`, `unserializeSolution`, `setAlgorithm`; extending it | [docs/captcha.md](docs/captcha.md) |
+| Handlers | `LockbotChallengeHandler`, `LockbotSolutionHandler`: routes, requests, answers | [docs/handlers.md](docs/handlers.md) |
 
-The solution is verified with the algorithm it names (`sha256` when it names none). A body that is not a
-solution — missing field, number that is not a positive integer, unknown algorithm — is answered
-`{"captcha": false}`; an unknown algorithm is logged as a warning.
+## Related packages
 
-`LockbotSolutionHandler` reads the parsed body: a JSON body needs the request body parser of the application
-(`yiisoft/request-body-parser`).
-
-## Extending
-
-`Captcha` verifies that the work was done. It does not know whether the challenge is one it issued, nor whether
-it has already been answered. Three protected methods are there for a class that does:
-
-| Method | Called | Returning |
-|---|---|---|
-| `secureSalt(string $salt): string` | when a challenge is generated | the salt sent to the client |
-| `antiReplay(string $hash): bool` | first, when a solution is verified | `false` to refuse a challenge already answered |
-| `preCheckValidity(string $salt): bool` | after `antiReplay()` | `false` to refuse a salt that was not issued here, or too long ago |
-
-The extending class is registered in place of `Captcha` in the container; the two actions use it as they are.
+| Package | |
+|---|---|
+| [`@blackcube/nestjs-lockbot`](https://www.npmjs.com/package/@blackcube/nestjs-lockbot) ([GitHub](https://github.com/blackcubeio/nestjs-lockbot)) | the same captcha for a NestJS application |
+| [`@blackcube/lockbot`](https://www.npmjs.com/package/@blackcube/lockbot) ([GitHub](https://github.com/blackcubeio/nodejs-lockbot)) | the browser side: a service that solves the challenge |
+| [`@blackcube/aurelia-lockbot`](https://www.npmjs.com/package/@blackcube/aurelia-lockbot) ([GitHub](https://github.com/blackcubeio/aurelia-lockbot)) | the browser side for Aurelia 2: an attribute on the form |
 
 ## Tests
 
@@ -111,8 +59,7 @@ vendor/bin/codecept build
 vendor/bin/codecept run
 ```
 
-The tests replay challenges generated by the version 1.1.0 of this package
-(`tests/Support/ReferenceSolutions.php`).
+Reference challenges with the number that solves them, no mock. See [docs/installation.md](docs/installation.md).
 
 ## License
 
