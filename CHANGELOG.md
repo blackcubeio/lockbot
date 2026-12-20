@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Requires `yiisoft/log` ^2.2 next to `psr/log`, as the other Yii packages of Blackcube.
+- The tests build their PSR-7 requests with `httpsoft/http-message` instead of `nyholm/psr7`.
+
 ## [1.0.0] - 2026-12-19
 
 Initial release.

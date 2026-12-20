@@ -57,7 +57,7 @@ The paths are the application's; the browser side receives them as URLs (`getCha
 
 ## Tests
 
-- Codeception, suite `Unit` (`tests/Unit.suite.yml`, module `Asserts`): `tests/Unit/CaptchaCest.php` (12 tests) and `tests/Unit/HandlersCest.php` (6 tests), 18 tests and 63 assertions on 2026-12-19. No database, no network, no environment variable, no mock; the handlers get real PSR-7 requests from `nyholm/psr7`.
+- Codeception, suite `Unit` (`tests/Unit.suite.yml`, module `Asserts`): `tests/Unit/CaptchaCest.php` (12 tests) and `tests/Unit/HandlersCest.php` (6 tests), 18 tests and 63 assertions on 2026-12-19. No database, no network, no environment variable, no mock; the handlers get real PSR-7 requests from `httpsoft/http-message`.
 - Reference: `tests/Support/ReferenceSolutions.php`, 3 challenges of `Captcha(0, 50, algorithm)->generateChallenge()` — `sha1` → 25, `sha256` → 19, `sha512` → 3 — with the number WebCrypto found for each one. The same challenges are in the tests of `@blackcube/lockbot` and `@blackcube/nestjs-lockbot`.
 
 ```bash

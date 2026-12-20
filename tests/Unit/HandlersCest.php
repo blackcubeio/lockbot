@@ -15,7 +15,8 @@ use Blackcube\Lockbot\Handlers\LockbotChallengeHandler;
 use Blackcube\Lockbot\Handlers\LockbotSolutionHandler;
 use Blackcube\Lockbot\Tests\Support\ReferenceSolutions;
 use Blackcube\Lockbot\Tests\Support\UnitTester;
-use Nyholm\Psr7\Factory\Psr17Factory;
+use HttpSoft\Message\ResponseFactory;
+use HttpSoft\Message\ServerRequestFactory;
 use Psr\Http\Message\ResponseInterface;
 use Yiisoft\DataResponse\Formatter\JsonFormatter;
 use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
@@ -29,20 +30,20 @@ use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
  */
 class HandlersCest
 {
-    private Psr17Factory $psr17Factory;
+    private ServerRequestFactory $serverRequestFactory;
     private JsonResponseFactory $jsonResponseFactory;
 
     public function _before(UnitTester $I): void
     {
-        $this->psr17Factory = new Psr17Factory();
-        $this->jsonResponseFactory = new JsonResponseFactory($this->psr17Factory, new JsonFormatter());
+        $this->serverRequestFactory = new ServerRequestFactory();
+        $this->jsonResponseFactory = new JsonResponseFactory(new ResponseFactory(), new JsonFormatter());
     }
 
     public function testChallengeIsServedAsJson(UnitTester $I): void
     {
         $challengeHandler = new LockbotChallengeHandler($this->jsonResponseFactory, new Captcha(0, 50));
 
-        $response = $challengeHandler->handle($this->psr17Factory->createServerRequest('GET', '/lockbot/challenge'));
+        $response = $challengeHandler->handle($this->serverRequestFactory->createServerRequest('GET', '/lockbot/challenge'));
         $challenge = $this->decodeBody($response);
 
         $I->assertSame(200, $response->getStatusCode());
@@ -141,7 +142,7 @@ class HandlersCest
     private function postSolution(?array $parsedBody): array
     {
         $solutionHandler = new LockbotSolutionHandler($this->jsonResponseFactory, new Captcha(0, 50));
-        $request = $this->psr17Factory
+        $request = $this->serverRequestFactory
             ->createServerRequest('POST', '/lockbot/solution')
             ->withParsedBody($parsedBody);
 
