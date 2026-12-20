@@ -6,8 +6,8 @@
 composer require blackcube/lockbot
 ```
 
-PHP 8.2 or later. Depends on `yiisoft/data-response` (the JSON answers), `psr/http-message`,
-`psr/http-server-handler` and `psr/log`.
+PHP 8.2 or later. Depends on `yiisoft/data-response` (the JSON answers), `yiisoft/log` and `psr/log`,
+`psr/http-message` and `psr/http-server-handler`.
 
 ## The configuration plugin
 
@@ -55,7 +55,7 @@ vendor/bin/codecept run
 ```
 
 The tests need no database, no network and no environment variable. The handlers are called with PSR-7 requests
-(`nyholm/psr7`, development only).
+(`httpsoft/http-message`, development only).
 
 | Reference | Cases |
 |---|---|
