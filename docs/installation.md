@@ -6,8 +6,8 @@
 composer require blackcube/lockbot
 ```
 
-PHP 8.2 or later. Depends on `yiisoft/data-response` (the JSON answers), `yiisoft/log` and `psr/log`,
-`psr/http-message` and `psr/http-server-handler`.
+PHP 8.2 or later. Depends on `yiisoft/data-response` (the JSON answers), `psr/http-message`,
+`psr/http-server-handler` and `psr/log`.
 
 ## The configuration plugin
 

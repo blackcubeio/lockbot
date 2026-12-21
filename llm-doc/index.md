@@ -7,10 +7,10 @@
 | | |
 |---|---|
 | Package | `blackcube/lockbot` (`composer.json:2`) |
-| Namespace | `Blackcube\Lockbot` (`composer.json:40-44`) |
+| Namespace | `Blackcube\Lockbot` (`composer.json:39-43`) |
 | Classes | `Captcha` (`src/Captcha.php:28`), `Algorithm` (`src/Algorithm.php:21-27`), `Handlers\LockbotChallengeHandler` (`src/Handlers/LockbotChallengeHandler.php:26`), `Handlers\LockbotSolutionHandler` (`src/Handlers/LockbotSolutionHandler.php:34`) |
 | Defaults | `minSecretNumber` 0, `maxSecretNumber` 1000000, `Algorithm::SHA256` (`src/Captcha.php:38-44`, `config/common/di.php:20-22`) |
-| Requires | PHP ^8.2, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/data-response` ^2.2, `yiisoft/log` ^2.2 (`composer.json:27-34`) |
+| Requires | PHP ^8.2, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/data-response` ^2.2 (`composer.json:27-33`) |
 | Yii config | config-plugin (`config/configuration.php:11-19`): `config/common/params.php` (block `blackcube/lockbot`, all `null`), `config/common/di.php` (`Captcha` from the params, `null` → default); the handlers are autowired |
 | Same captcha elsewhere | `@blackcube/nestjs-lockbot` (NestJS module, npm, GitHub `blackcubeio/nestjs-lockbot`) |
 | Browser side | `@blackcube/lockbot` (npm, GitHub `blackcubeio/nodejs-lockbot`), `@blackcube/aurelia-lockbot` (npm, GitHub `blackcubeio/aurelia-lockbot`) |
